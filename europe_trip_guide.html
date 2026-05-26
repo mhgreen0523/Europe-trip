@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europe Trip — May &amp; June 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f3ef;color:#1a1a1a;overflow-x:hidden}
+:root{--acc:#1a3a6b}
+.topbar{background:#fff;border-bottom:1px solid #e0dfd9;padding:13px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:500;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+.topbar h1{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.topbar small{font-size:11px;color:#999}
+.city-tabs{display:flex;background:#fff;border-bottom:1px solid #e0dfd9;position:sticky;top:50px;z-index:400}
+.ctab{flex:1;padding:13px 6px 11px;border:none;background:none;cursor:pointer;font-family:inherit;text-align:center;border-bottom:3px solid transparent;transition:all .2s}
+.ctab.on{border-bottom-color:var(--acc)}
+.ctab .flag{font-size:20px;display:block;margin-bottom:2px}
+.ctab .cname{font-size:13px;font-weight:700;display:block}
+.ctab .cdates{font-size:10px;color:#aaa;display:block}
+.ctab.on .cname{color:var(--acc)}
+.layout{display:flex;min-height:calc(100vh - 100px)}
+.sidebar{width:230px;flex-shrink:0;background:#fff;border-right:1px solid #e0dfd9;display:flex;flex-direction:column;position:sticky;top:100px;height:calc(100vh - 100px);overflow-y:auto}
+.dbtn{width:100%;padding:15px 15px 13px;border:none;background:none;cursor:pointer;font-family:inherit;text-align:left;border-left:4px solid transparent;border-bottom:1px solid #f2f1ed;transition:all .15s}
+.dbtn:hover{background:#fafaf7}
+.dbtn.on{background:#fafaf7;border-left-color:var(--acc)}
+.dbtn .dl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#bbb;margin-bottom:3px}
+.dbtn .dt{font-size:12.5px;font-weight:700;color:#1a1a1a;line-height:1.3;margin-bottom:2px}
+.dbtn .dn{font-size:10px;color:#bbb}
+.dbtn.on .dt{color:var(--acc)}
+.sb-bot{margin-top:auto;padding:13px 14px;border-top:1px solid #e0dfd9;background:#fffef9}
+.sb-bot h5{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#bbb;margin-bottom:7px}
+.brow{font-size:11px;color:#666;padding:3px 0;display:flex;gap:5px;line-height:1.4}
+.brow.urg{color:#c5221f;font-weight:700}
+.content{flex:1;display:flex;flex-direction:column;min-width:0}
+.wbar{background:#fff;border-bottom:1px solid #e0dfd9;padding:9px 18px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
+.wbar::-webkit-scrollbar{display:none}
+.wchip{font-size:11.5px;color:#555;background:#f4f3ef;border:1px solid #e0dfd9;border-radius:20px;padding:4px 11px;white-space:nowrap;flex-shrink:0}
+.wchip.warn{background:#fff8e6;border-color:#f0c040;color:#7a5700}
+.map-section{position:relative;flex-shrink:0}
+#map{height:320px;width:100%}
+.map-badge{position:absolute;top:12px;left:12px;z-index:10;background:rgba(255,255,255,.96);border:1px solid rgba(0,0,0,.1);border-radius:10px;padding:9px 13px;box-shadow:0 2px 10px rgba(0,0,0,.12);max-width:210px;pointer-events:none}
+.map-badge .mb-day{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#aaa;margin-bottom:2px}
+.map-badge .mb-title{font-size:13px;font-weight:700;color:#1a1a1a;line-height:1.3}
+.map-badge .mb-theme{font-size:11px;color:#888;margin-top:2px}
+.leg-strip{background:#fff;border-bottom:1px solid #e0dfd9;padding:8px 18px;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;align-items:center}
+.leg-strip::-webkit-scrollbar{display:none}
+.leg-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 7px;border-radius:8px;transition:background .15s;flex-shrink:0}
+.leg-item:hover,.leg-item.on{background:#f4f3ef}
+.leg-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700}
+.leg-time{font-size:9px;color:#bbb;font-weight:600}
+.leg-sep{width:12px;height:1px;background:#e0dfd9;flex-shrink:0;margin-bottom:8px}
+.timeline{padding:16px 18px 60px;flex:1;overflow-y:auto}
+.trow{display:flex;gap:13px;margin-bottom:8px;cursor:pointer}
+.tleft{width:52px;flex-shrink:0;display:flex;flex-direction:column;align-items:center}
+.ttime{font-size:10.5px;font-weight:700;color:#999;margin-bottom:4px;text-align:center}
+.tdot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;flex-shrink:0;z-index:1;position:relative}
+.tline{width:2px;flex:1;min-height:14px;background:#e8e8e3;margin-top:3px}
+.tcard{flex:1;background:#fff;border:1.5px solid #e0dfd9;border-radius:12px;overflow:hidden;transition:border-color .15s,box-shadow .15s;margin-bottom:1px}
+.tcard:hover{border-color:#bbb;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.tcard.open{border-color:var(--acc);box-shadow:0 3px 16px rgba(0,0,0,.1)}
+.thead{padding:11px 13px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tpill{display:inline-block;font-size:9.5px;padding:2px 7px;border-radius:20px;font-weight:700;margin-bottom:4px}
+.tname{font-size:14.5px;font-weight:700;color:#1a1a1a;line-height:1.3}
+.tpreview{font-size:11.5px;color:#999;margin-top:3px;line-height:1.5}
+.tmeta{display:flex;gap:8px;margin-top:5px;flex-wrap:wrap}
+.tcost{font-size:10.5px;color:#555;background:#f4f3ef;padding:2px 7px;border-radius:5px;font-weight:600}
+.tdur{font-size:10.5px;color:#bbb}
+.tchev{color:#ccc;flex-shrink:0;margin-top:2px;transition:transform .2s}
+.tcard.open .tchev{transform:rotate(180deg)}
+.tbody{display:none;border-top:1px solid #f0f0ea;padding:13px}
+.tcard.open .tbody{display:block}
+.tnotes{font-size:12.5px;color:#333;line-height:1.75;margin-bottom:11px}
+.ibox{border-radius:8px;padding:9px 11px;margin-bottom:9px;display:flex;gap:9px;align-items:flex-start}
+.ibox.trans{background:#f4f3ef}
+.ibox.tip{background:#eef5ff;border:1px solid #d5e8ff}
+.ibox .ico{font-size:14px;flex-shrink:0;margin-top:1px}
+.ibox .itxt{font-size:12px;line-height:1.55}
+.ibox.trans .itxt{color:#555}
+.ibox.tip .itxt{color:#1e40af}
+.ibox.tip strong{font-weight:700}
+.xrow{display:flex;gap:13px;margin-bottom:7px;opacity:.7}
+.xinner{flex:1;background:#f4f3ef;border:1px solid #e8e8e3;border-radius:8px;padding:7px 11px;display:flex;align-items:center;gap:7px;font-size:11.5px;color:#666}
+/* leaflet popup */
+.leaflet-popup-content-wrapper{border-radius:10px!important;box-shadow:0 4px 20px rgba(0,0,0,.18)!important}
+.leaflet-popup-content{margin:12px 14px!important}
+@media(max-width:640px){
+.sidebar{display:none}
+.layout{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>🌍 Europe Trip — May & June 2026</h1>
+  <small>Paris May · London June · Madrid June · Barcelona June</small>
+</div>
+<div class="city-tabs" id="city-tabs"></div>
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content">
+    <div class="wbar" id="wbar"></div>
+    <div class="map-section">
+      <div id="map"></div>
+      <div class="map-badge" id="mbadge"></div>
+    </div>
+    <div class="leg-strip" id="legstrip"></div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+window.addEventListener('load', function() {
+
+var CITIES = {
+  london:{
+    name:"London",flag:"🇬🇧",dates:"3–5 Jun",accent:"#1a3a6b",
+    weather:["☀️ 18°C avg","🌅 Sunset ~21:20","🚇 Get Oyster card","🌂 Pack a light layer","💷 Card accepted everywhere"],
+    book:[{t:"Sky Garden — book TODAY (skygarden.london)",u:true},{t:"Tower of London — book soon",u:false},{t:"Westminster Abbey — book soon",u:false},{t:"Churchill War Rooms — book soon",u:false},{t:"London Eye — book ahead",u:false}],
+    days:[
+      {
+        label:"Tue 3 Jun",title:"Westminster & City Views",theme:"Royal landmarks · Eye · Sky Garden at dusk",
+        stops:[
+          {time:"8:30",dur:45,name:"Buckingham Palace & Green Park",type:"landmark",cost:"Free",emoji:"🏛",lat:51.5014,lng:-0.1419,color:"#1a3a6b",
+           notes:"Walk through Green Park from the tube station — the tree-lined avenue leads straight to the palace. Arrive before 9am for the ceremonial feel before crowds build. The Victoria Memorial roundabout gives the finest angle.",
+           transport:"🚇 Green Park station (Jubilee / Victoria / Piccadilly lines)",
+           tip:"Best photos from the Victoria Memorial roundabout — not pressed against the gates. The golden figure at the top catches the morning sun perfectly."},
+          {time:"9:30",dur:90,name:"Westminster Abbey",type:"museum",cost:"~£29",emoji:"⛪",lat:51.4994,lng:-0.1273,color:"#0d652d",
+           notes:"One of the greatest Gothic buildings in the world — every monarch since 1066 has been crowned here. Book online before travelling. Audio guide included and essential. Poets' Corner, the medieval Cosmati pavement, and the Cloisters are unmissable. Allow 90 minutes minimum.",
+           transport:"🚶 8-min walk south along Birdcage Walk from Buckingham Palace",
+           tip:"The medieval Cosmati pavement near the High Altar is 750 years old and in extraordinary condition. The audio guide transforms every room."},
+          {time:"11:15",dur:30,name:"Big Ben & Westminster Bridge",type:"landmark",cost:"Free",emoji:"🕰",lat:51.5007,lng:-0.1246,color:"#1a3a6b",
+           notes:"Walk across Westminster Bridge for the iconic Thames view — Parliament on one side, the London Eye on the other. The best photograph in London is from the South Bank end of the bridge looking back.",
+           transport:"🚶 5-min walk east from Westminster Abbey",
+           tip:"Cross to the South Bank for the full composition: bridge, Parliament, Big Ben, and Eye all in one frame on a clear morning."},
+          {time:"12:00",dur:120,name:"Churchill War Rooms",type:"museum",cost:"~£27",emoji:"🛡",lat:51.5021,lng:-0.1294,color:"#0d652d",
+           notes:"The underground command centre where Churchill directed Britain's war effort — preserved exactly as it was the moment the lights were switched off on 16 August 1945. Audio guide is essential. The Churchill Museum upstairs is equally extraordinary. Allow 2 full hours.",
+           transport:"🚶 5-min walk west along King Charles Street behind Parliament",
+           tip:"Start in the Cabinet War Rooms then go upstairs to the Churchill Museum — most visitors skip it entirely but it is one of the finest museum exhibitions in London."},
+          {time:"14:30",dur:60,name:"London Eye",type:"attraction",cost:"~£30",emoji:"🎡",lat:51.5032,lng:-0.1195,color:"#7c4700",
+           notes:"Cross Westminster Bridge to the South Bank and board the Eye. Each rotation takes 30 minutes with 360° views. Book a timed slot online. On a clear June day you can see Windsor Castle to the west.",
+           transport:"🚶 Cross Westminster Bridge — 5 mins on foot",
+           tip:"The view north shows Buckingham Palace gardens clearly — a perspective completely hidden from street level."},
+          {time:"16:30",dur:15,name:"Travel to Sky Garden",type:"transport",cost:"~£3",emoji:"🚇",lat:51.5074,lng:-0.0835,color:"#888",
+           notes:"Head east to the City of London for your pre-booked Sky Garden slot.",
+           transport:"🚇 Waterloo → Monument (Jubilee line then Circle line, ~20 mins total)",tip:""},
+          {time:"17:00",dur:90,name:"Sky Garden — city panorama",type:"viewpoint",cost:"Free — must pre-book",emoji:"🌿",lat:51.5112,lng:-0.0835,color:"#2d7a4f",
+           notes:"20 Fenchurch Street EC3M 8AF — the 'Walkie Talkie' building. Must be booked on skygarden.london — the most important advance booking after Sagrada Família. Go to the outdoor terrace. Bar serves cocktails with the panorama as your backdrop.",
+           transport:"🚶 5-min walk north from Monument station",
+           tip:"The western outdoor terrace gives you St Paul's framed perfectly by modern towers — one of the finest views in London and completely free."},
+          {time:"19:00",dur:120,name:"Dinner — Borough Market area",type:"food",cost:"£25–50pp",emoji:"🍽",lat:51.5055,lng:-0.0905,color:"#c5221f",
+           notes:"Walk south across London Bridge to Borough Market. Bermondsey Street restaurants are some of London's finest. Avoid tourist traps directly at the market entrance — walk one street south.",
+           transport:"🚶 10-min walk south over London Bridge from Sky Garden",
+           tip:"Padella for handmade pasta (arrive before 6pm or queue). Arabica for Lebanese mezze. José tapas bar on Bermondsey Street for Spanish food."},
+        ]
+      },
+      {
+        label:"Wed 4 Jun",title:"City, Tower & Shoreditch",theme:"1,000 years of history · Victorian to street art",
+        stops:[
+          {time:"8:30",dur:90,name:"St Paul's Cathedral",type:"museum",cost:"~£25",emoji:"⛪",lat:51.5138,lng:-0.0983,color:"#0d652d",
+           notes:"Christopher Wren's masterpiece — built after the Great Fire of 1666. Arrive at opening. Climb all three galleries: Whispering (257 steps), Stone (376 total), Golden (528 total). Nelson and Wellington are buried in the crypt. The views from the top are extraordinary.",
+           transport:"🚇 St Paul's station (Central line, red)",
+           tip:"The Whispering Gallery trick genuinely works — whisper facing the curved wall and someone on the exact opposite side hears it clearly."},
+          {time:"10:15",dur:30,name:"Leadenhall Market",type:"landmark",cost:"Free",emoji:"🏛",lat:51.5127,lng:-0.0834,color:"#1a3a6b",
+           notes:"A spectacular Victorian covered market with painted ironwork in cream and claret — used as Diagon Alley in Harry Potter. Even before the shops open the architecture alone is worth the walk.",
+           transport:"🚶 15-min walk east along Cornhill from St Paul's",
+           tip:"The Bull pub inside for a morning coffee. Look up at the painted ceiling — unchanged since 1881."},
+          {time:"11:00",dur:150,name:"Tower of London",type:"museum",cost:"~£35",emoji:"🏰",lat:51.5081,lng:-0.0759,color:"#0d652d",
+           notes:"One of the most historically significant buildings in Europe — 1,000 years of British history in a single fortress. Do the free Beefeater Tour first (every 30 mins from Water Lane). Crown Jewels queue is longest — tackle second. Allow 2.5 to 3 hours.",
+           transport:"🚶 15-min walk east, or 🚇 Circle line 2 stops to Tower Hill",
+           tip:"The Beefeater guided tours are genuinely entertaining and run ~45 minutes — real storytelling from people who live inside the Tower."},
+          {time:"13:30",dur:60,name:"Tower Bridge",type:"landmark",cost:"Free to cross / £14 Exhibition",emoji:"🌉",lat:51.5055,lng:-0.0754,color:"#1a3a6b",
+           notes:"Walk across for free. The Exhibition (£14) includes the famous glass floor walkway 42 metres above the Thames and the original Victorian Engine Rooms beneath — both extraordinary.",
+           transport:"🚶 Right outside the Tower of London east exit",
+           tip:"The glass floor: terrifying for 10 seconds then completely fine. The Victorian Engine Rooms are a masterpiece of 19th-century hydraulic engineering."},
+          {time:"15:00",dur:120,name:"Spitalfields & Shoreditch",type:"neighbourhood",cost:"Free",emoji:"🎨",lat:51.5197,lng:-0.0761,color:"#6200ea",
+           notes:"Spitalfields is a fully covered Victorian market for vintage and street food. Walk east into Shoreditch for world-famous street art on Brick Lane and around Shoreditch High Street.",
+           transport:"🚇 Tower Hill → Liverpool Street (Circle line, 2 stops). 5-min walk south.",
+           tip:"Boxpark on Shoreditch High Street for street food. Brick Lane for vintage clothing and legendary 24-hour bagel shops."},
+          {time:"19:30",dur:120,name:"Dinner — Covent Garden or Soho",type:"food",cost:"£25–50pp",emoji:"🍽",lat:51.5116,lng:-0.1240,color:"#c5221f",
+           notes:"Head west to Covent Garden or Soho for one of London's finest evenings. Book ahead for the best tables.",
+           transport:"🚇 Liverpool Street → Covent Garden (~25 mins via Central then walk)",
+           tip:"Dishoom for Indian (book a month ahead). Hawksmoor for steak. Bar Termini in Soho for the best Negroni in London."},
+        ]
+      },
+      {
+        label:"Thu 5 Jun",title:"Camden, Piccadilly & West",theme:"Canal walk · Rose garden · Hyde Park at golden hour",
+        stops:[
+          {time:"9:00",dur:60,name:"Regent's Park & Rose Garden",type:"park",cost:"Free",emoji:"🌹",lat:51.5313,lng:-0.1579,color:"#0d652d",
+           notes:"Enter from Baker Street tube via the south gate. Walk the Inner Circle through the Avenue Gardens — early June is peak rose bloom season and the scent is extraordinary.",
+           transport:"🚇 Baker Street station (Bakerloo / Jubilee / Metropolitan / Circle lines)",
+           tip:"The Avenue Gardens inside the Inner Circle have the finest roses in London at absolute peak in the first week of June. Morning light is exceptional."},
+          {time:"10:15",dur:25,name:"Regent's Canal walk to Camden",type:"walk",cost:"Free",emoji:"🚶",lat:51.5386,lng:-0.1326,color:"#6200ea",
+           notes:"Exit the park north and pick up the Regent's Canal towpath east. A completely flat, beautiful 25-minute walk through painted narrowboats and tree corridors into Camden Lock.",
+           transport:"🚶 25-min flat canal walk from the park's north gate",
+           tip:"The towpath is shaded and almost tourist-free. You pass the Feng Shang Princess floating restaurant before arriving at Camden Lock."},
+          {time:"10:45",dur:90,name:"Camden Market",type:"market",cost:"Free",emoji:"🛍",lat:51.5390,lng:-0.1426,color:"#c5221f",
+           notes:"Camden Lock Market and the Stables Market are the best sections. Street food from every continent. An electric atmosphere unlike anywhere else in London. Go before noon before crowds peak.",
+           transport:"🚶 Arrives at the end of the canal walk naturally",
+           tip:"The food stalls on Camden Lock are excellent and affordable — Japanese, Ethiopian, Peruvian, Caribbean within 100 metres of each other."},
+          {time:"13:00",dur:120,name:"National Gallery & Trafalgar Square",type:"museum",cost:"Free",emoji:"🖼",lat:51.5090,lng:-0.1283,color:"#0d652d",
+           notes:"Completely free and one of the world's great collections. Van Gogh's Sunflowers, Velázquez's Rokeby Venus, Rembrandt, Caravaggio, Monet. Trafalgar Square right outside. Allow 2 hours.",
+           transport:"🚇 Camden Town → Piccadilly Circus (Northern then Piccadilly, ~20 mins). 5-min walk east.",
+           tip:"Start in Rooms 43–46 for the Impressionists then Room 28 for Velázquez. Each room rewards time — don't rush."},
+          {time:"15:00",dur:30,name:"Jellycat at Selfridges",type:"shopping",cost:"Free (browsing)",emoji:"🧸",lat:51.5147,lng:-0.1531,color:"#c5221f",
+           notes:"4th floor of Selfridges on Oxford Street. The Jellycat Experience with the theatrical fish and chip food truck — a Selfridges exclusive.",
+           transport:"🚇 Piccadilly Circus → Bond Street (1 stop Jubilee), 5-min walk west",
+           tip:"The theatrical ordering of fish and chip plush toys is genuinely fun and only available at this location."},
+          {time:"15:45",dur:90,name:"Notting Hill & Portobello Road",type:"neighbourhood",cost:"Free",emoji:"📸",lat:51.5170,lng:-0.2058,color:"#6200ea",
+           notes:"Famous pastel-coloured houses and the antique market along Portobello Road. Thursday has antiques and general stalls — less crowded than Saturday but still excellent.",
+           transport:"🚇 Bond Street → Notting Hill Gate (Central line, 10 mins)",
+           tip:"Walk north past the main market toward Golborne Road for a more local feel and excellent Portuguese bakeries at Lisbon Patisserie."},
+          {time:"17:30",dur:60,name:"Hyde Park at golden hour",type:"park",cost:"Free",emoji:"🌅",lat:51.5074,lng:-0.1641,color:"#0d652d",
+           notes:"Walk south from Notting Hill into Kensington Gardens then Hyde Park. The Serpentine Lake in early June evening is extraordinary — golden light across the water.",
+           transport:"🚶 10-min walk south from Portobello Road",
+           tip:"Walk east along the south bank of the Serpentine toward the Serpentine Gallery for the finest evening light."},
+          {time:"19:30",dur:120,name:"Dinner — South Kensington",type:"food",cost:"£25–50pp",emoji:"🍽",lat:51.4945,lng:-0.1743,color:"#c5221f",
+           notes:"South Kensington has excellent French and Italian restaurants along Brompton Road.",
+           transport:"🚶 South Kensington is 10 mins east of Hyde Park's south side",
+           tip:"Bibendum on Fulham Road for a special occasion meal. Many excellent French bistros on Brompton Road."},
+        ]
+      }
+    ]
+  },
+  madrid:{
+    name:"Madrid",flag:"🇪🇸",dates:"9–10 Jun",accent:"#8b1a1a",
+    weather:["☀️ 28°C avg","🌅 Sunset ~21:30","🕙 Dinner from 9:30pm","💧 Stay very hydrated","€ Cash for tapas bars"],
+    book:[{t:"Bernabéu — realmadrid.com",u:false},{t:"Royal Palace — this week",u:false},{t:"Prado: FREE Mon–Sat 6–8pm",u:false},{t:"Debod closed Mondays ✓ Tue OK",u:false}],
+    days:[
+      {
+        label:"Mon 9 Jun",title:"Bernabéu, Retiro & Free Museums",theme:"Stadium · Park · Two world-class museums free at dusk",
+        stops:[
+          {time:"9:30",dur:120,name:"Santiago Bernabéu Stadium Tour",type:"attraction",cost:"From €35",emoji:"🏟",lat:40.4530,lng:-3.6884,color:"#7c4700",
+           notes:"Book on realmadrid.com. Self-guided tour of the spectacularly renovated stadium. Go early before school groups. The pitch view from ground level is breathtaking.",
+           transport:"🚇 Metro Line 10 → Santiago Bernabéu station",
+           tip:"The 360° panoramic walkway on the retractable roof is the highlight. The trophy room shows 15 Champions League trophies."},
+          {time:"12:00",dur:90,name:"El Retiro Park & rowboats",type:"park",cost:"Free (boats €6/45min)",emoji:"🌳",lat:40.4153,lng:-3.6835,color:"#0d652d",
+           notes:"Enter via the grand Puerta de Alcalá gate. Walk to the Estanque Grande lake for rowboats, then find the Crystal Palace south through the park. 125 beautiful hectares in the city centre.",
+           transport:"🚇 Bernabéu → Retiro (Line 9 then Line 6, ~25 mins)",
+           tip:"Rent a rowboat — €6 for 45 minutes and completely worth it. The Crystal Palace iron-and-glass pavilion inside is free and extraordinary."},
+          {time:"14:00",dur:90,name:"Long lunch — menú del día",type:"food",cost:"€12–15 incl. wine",emoji:"🍷",lat:40.4110,lng:-3.6860,color:"#c5221f",
+           notes:"Find a restaurant with the menú del día — three courses including wine for €12–15. This is how Madrileños eat at lunch. Look on Calle de Ibiza south of Retiro.",
+           transport:"🚶 Exit the park via the south gates toward Calle de Ibiza",
+           tip:"Always order the menú del día at lunch in Spain — extraordinary value. Spaniards linger for 1.5–2 hours."},
+          {time:"15:30",dur:90,name:"Reina Sofía Museum",type:"museum",cost:"€12 (free 7–9pm Mon)",emoji:"🖼",lat:40.4079,lng:-3.6946,color:"#0d652d",
+           notes:"Home of Picasso's Guernica — arguably the most powerful anti-war painting ever created. Allow 2 hours minimum. Closed Tuesdays. Free entry 7–9pm Monday. Dalí and Miró collections equally extraordinary.",
+           transport:"🚇 Metro to Atocha station (Line 1, Blue)",
+           tip:"Guernica is in Room 205, 2nd floor. Sit on the bench opposite for 10 minutes. The scale and anguish in person is nothing like any reproduction."},
+          {time:"18:00",dur:120,name:"Prado Museum — FREE 6–8pm",type:"museum",cost:"FREE Mon–Sat 6–8pm",emoji:"🎨",lat:40.4138,lng:-3.6921,color:"#0d652d",
+           notes:"One of the world's greatest art museums — free in the early evening. Queue at the Goya entrance north side. Velázquez's Las Meninas, Goya's Black Paintings, Bosch. Even 90 minutes here is life-changing.",
+           transport:"🚶 5-min walk north from Reina Sofía",
+           tip:"Room 12 for Las Meninas. Room 067 for Goya's Saturn Devouring His Son. Crowds thin after 7pm."},
+          {time:"21:00",dur:120,name:"Dinner — Gran Vía & Malasaña",type:"food",cost:"€20–40pp",emoji:"🍽",lat:40.4234,lng:-3.7077,color:"#c5221f",
+           notes:"Madrid eats late — 9:30pm is slightly early here. Gran Vía for atmosphere; Malasaña 10 minutes north for local tapas bars.",
+           transport:"🚇 Atocha → Gran Vía (Line 1, 5 stops)",
+           tip:"Casa Julio in Malasaña for legendary croquetas. Bodega de la Ardosa for classic vermouth with anchovies."},
+        ]
+      },
+      {
+        label:"Tue 10 Jun",title:"Old Madrid & Debod Sunset",theme:"Historic heart · Royal Palace · Perfect sunset at 21:30",
+        stops:[
+          {time:"9:00",dur:30,name:"Puerta del Sol & KM 0",type:"landmark",cost:"Free",emoji:"📍",lat:40.4169,lng:-3.7035,color:"#1a3a6b",
+           notes:"The geographic heart of Spain. The KM 0 plaque in the pavement is the origin point of all six Spanish national highways. The famous Bear and Strawberry Tree bronze statue is here.",
+           transport:"🚇 Metro to Sol station (Lines 1, 2, 3 — central interchange)",
+           tip:"Stand on KM 0 with one foot and tradition says you return to Madrid. With both feet you'll never leave Spain."},
+          {time:"9:30",dur:30,name:"Plaza Mayor",type:"landmark",cost:"Free",emoji:"🏛",lat:40.4155,lng:-3.7074,color:"#1a3a6b",
+           notes:"5-min walk west from Sol. A stunning 17th-century baroque square with uniform red-brick facades and slate spires. Coffee under the arcades — expensive but worth once. Explore the medieval lanes south after.",
+           transport:"🚶 5-min walk west from Puerta del Sol",
+           tip:"The west arcade under Arco de los Cuchilleros gives the best tables. Go before 10am before tour groups arrive."},
+          {time:"10:15",dur:45,name:"Mercado de San Miguel",type:"market",cost:"Free entry",emoji:"🦞",lat:40.4154,lng:-3.7090,color:"#c5221f",
+           notes:"Right next to Plaza Mayor. A beautiful 1916 cast-iron gourmet market — pintxos, Galician octopus, oysters, jamón, and wine. Have breakfast here at this hour while it's still manageable.",
+           transport:"🚶 2-min walk from Plaza Mayor's north-west corner",
+           tip:"The Galician octopus stall near the back is exceptional. Don't overfill — save appetite for the palace."},
+          {time:"11:15",dur:120,name:"Royal Palace of Madrid",type:"museum",cost:"~€15",emoji:"👑",lat:40.4180,lng:-3.7143,color:"#0d652d",
+           notes:"The largest royal palace in Western Europe — 3,418 rooms, visitors see ~30. Book online. The Grand Staircase and Throne Room are extraordinary. Audio guide essential.",
+           transport:"🚶 15-min walk west, or 🚇 Metro to Ópera (Line 5)",
+           tip:"The Grand Staircase uses one single Carrara marble block per step. The Throne Room ceiling fresco by Tiepolo is the finest in Spain."},
+          {time:"13:30",dur:45,name:"Almudena Cathedral",type:"landmark",cost:"Free (dome €6)",emoji:"⛪",lat:40.4157,lng:-3.7146,color:"#1a3a6b",
+           notes:"Immediately adjacent to the Palace across the same square. Unique neoclassical exterior with a surprisingly colourful Gothic interior. The dome climb gives the finest rooftop views nearby.",
+           transport:"🚶 Literally next door to the Royal Palace exit",
+           tip:"The modern stained glass inside uses unexpected bright colours — completely at odds with the austere exterior."},
+          {time:"14:30",dur:90,name:"Lunch & afternoon break",type:"food",cost:"€12–20",emoji:"☕",lat:40.4154,lng:-3.7060,color:"#c5221f",
+           notes:"Two to four pm is long lunch time — the city genuinely slows. Menú del día near Calle Mayor. Rest before the sunset and late evening.",
+           transport:"🚶 Many good options on Calle Mayor near the palace",
+           tip:"Embrace the afternoon pace — this is Spain. The city genuinely slows 3–5pm and fighting it is exhausting."},
+          {time:"16:30",dur:60,name:"Gran Vía evening walk",type:"walk",cost:"Free",emoji:"🚶",lat:40.4189,lng:-3.6969,color:"#6200ea",
+           notes:"Walk Madrid's grandest boulevard from east to west. Grand early 20th-century buildings, theatre marquees, spectacular Edificio Metrópolis dome at the eastern end.",
+           transport:"🚇 Metro to Gran Vía station (Lines 1, 5)",
+           tip:"Look up constantly — the ornate rooflines are extraordinary. The Edificio Metrópolis dome at the east end is one of the finest buildings in Spain."},
+          {time:"20:30",dur:90,name:"🌅 Templo de Debod — SUNSET ~21:30",type:"viewpoint",cost:"Free (closed Mondays — Tue ✓)",emoji:"🌅",lat:40.4240,lng:-3.7178,color:"#7c4700",
+           notes:"ARRIVE BY 20:30. Sunset on 10 June is ~21:30. This 2,200-year-old Egyptian temple — gifted to Spain in 1968 — glows pure gold as the sun drops behind the Sierra de Guadarrama. The pool reflection is the defining shot. One of Europe's finest sunsets.",
+           transport:"🚇 Ventura Rodríguez (Line 3) or Plaza de España (Lines 3, 10). 5-min walk north.",
+           tip:"Position yourself east of the reflecting pool for the perfect composition. Crowds build from 21:00 — arrive by 20:45. Bring something to drink."},
+          {time:"22:00",dur:120,name:"Late dinner — Malasaña",type:"food",cost:"€20–35pp",emoji:"🍽",lat:40.4234,lng:-3.7077,color:"#c5221f",
+           notes:"10pm dinner is completely normal here. Malasaña is 10 minutes east from Debod — best neighbourhood for authentic tapas, vermouth, and real late-night Madrid.",
+           transport:"🚶 10-min walk east through Parque de la Montaña",
+           tip:"La Musa de Espronceda for creative tapas. Bodegas Rosell for classic vermouth with olives and anchovies. Neither takes bookings."},
+        ]
+      }
+    ]
+  },
+  barcelona:{
+    name:"Barcelona",flag:"🇪🇸",dates:"12–14 Jun",accent:"#c8102e",
+    weather:["🌞 26°C avg","🌊 Mediterranean warmth","🌅 Sunset ~21:25","👟 Wear walking shoes","🗣 Say gràcies not gracias"],
+    book:[{t:"Sagrada Família — book NOW weeks ahead",u:true},{t:"Park Güell — book now",u:true},{t:"Casa Vicens — can book closer",u:false},{t:"Recinte Sant Pau — can wait",u:false}],
+    days:[
+      {
+        label:"Thu 12 Jun",title:"Gothic Quarter & El Born",theme:"Medieval lanes · Markets · Santa Maria del Mar",
+        stops:[
+          {time:"8:30",dur:45,name:"La Boqueria Market",type:"market",cost:"Free entry",emoji:"🦐",lat:41.3817,lng:2.1716,color:"#c5221f",
+           notes:"Go at 8:30am before the tourist rush — still a working market at this hour. Breakfast of fresh fruit, jamón, and tortilla. The produce displays are extraordinary. Closed Sundays.",
+           transport:"🚇 Liceu station (Line 3, Green line)",
+           tip:"Go to the back half — the fresh counters away from the Las Ramblas entrance have better quality and lower prices than the tourist-facing front stalls."},
+          {time:"9:30",dur:60,name:"Barcelona Cathedral & famous geese",type:"landmark",cost:"Free until 12:30pm",emoji:"⛪",lat:41.3840,lng:2.1762,color:"#1a3a6b",
+           notes:"Free entry 8:30am–12:30pm. The cloister contains 13 white geese — one for each year of Saint Eulalia's martyred life — among palm trees and fountains. A medieval tradition maintained since the 14th century.",
+           transport:"🚶 10-min walk east through the Barri Gòtic lanes",
+           tip:"The geese have been in this cloister continuously since the 14th century. The cloister is one of the most beautiful medieval courtyards in Europe."},
+          {time:"10:45",dur:45,name:"Gothic Quarter & Carrer del Bisbe",type:"walk",cost:"Free",emoji:"🏛",lat:41.3835,lng:2.1762,color:"#6200ea",
+           notes:"Wander the Roman and medieval lanes. Carrer del Bisbe has the famous neo-Gothic bridge connecting two medieval buildings — Barcelona's most photographed street. Get genuinely lost.",
+           transport:"🚶 Right next to the Cathedral",
+           tip:"Turn off Carrer del Bisbe into Carrer de Sant Sever — a remarkable small hidden square most visitors walk straight past."},
+          {time:"11:30",dur:30,name:"Temple d'August — Roman columns",type:"landmark",cost:"Free",emoji:"🏛",lat:41.3834,lng:2.1772,color:"#1a3a6b",
+           notes:"Carrer del Paradís 10 — ring the doorbell if the gate appears closed. Four perfectly preserved 1st-century Roman Corinthian columns standing 9 metres tall inside a medieval building's courtyard. One of Barcelona's greatest secrets.",
+           transport:"🚶 2-min walk through the Gothic lanes",
+           tip:"Look up through the interior courtyard — Roman columns framed by medieval stone walls with the open Barcelona sky above."},
+          {time:"12:15",dur:60,name:"Palau de la Música Catalana",type:"museum",cost:"~€20 guided tour",emoji:"🎵",lat:41.3876,lng:2.1753,color:"#0d652d",
+           notes:"One of the most beautiful buildings in Europe — a Modernista concert hall by Domènech i Montaner. Guided tours run every 30 minutes. The stained-glass skylight floods the auditorium with natural light.",
+           transport:"🚶 10-min walk north through El Born lanes",
+           tip:"If a concert is on in the evening, buy tickets — the acoustics are as extraordinary as the architecture."},
+          {time:"13:30",dur:60,name:"Mercat Santa Caterina & lunch",type:"market",cost:"Free entry",emoji:"🐟",lat:41.3864,lng:2.1782,color:"#c5221f",
+           notes:"Far less touristy than La Boqueria. Spectacular wavy mosaic roof by Enric Miralles. Lunch from the fresh counters — seafood, jamón, aged cheeses. Much better value than anything near Las Ramblas.",
+           transport:"🚶 5-min walk south from the Palau de la Música",
+           tip:"The sashimi counter at the back serves fresh tuna, salmon, and sea urchin at remarkably good prices."},
+          {time:"14:45",dur:45,name:"Santa Maria del Mar",type:"landmark",cost:"€5 or free at prayer times",emoji:"⛪",lat:41.3839,lng:2.1821,color:"#1a3a6b",
+           notes:"Barcelona's most beautiful Gothic church — built by the working people of the Ribera in just 54 years (1329–1383). Pure, austere Catalan Gothic perfection.",
+           transport:"🚶 5-min walk south from Santa Caterina",
+           tip:"Return at 5pm when afternoon light floods through the rose window — the interior is completely transformed."},
+          {time:"16:00",dur:90,name:"El Born neighbourhood",type:"neighbourhood",cost:"Free",emoji:"🍸",lat:41.3843,lng:2.1824,color:"#6200ea",
+           notes:"Barcelona's coolest neighbourhood — independent boutiques, galleries, and the finest cocktail bars in the city.",
+           transport:"🚶 Right outside Santa Maria del Mar",
+           tip:"Bar del Pla for vermouth and patatas bravas. El Xampanyet for cava and anchovies — a Barcelona institution since 1929."},
+          {time:"17:30",dur:60,name:"Parc de la Ciutadella",type:"park",cost:"Free",emoji:"🌳",lat:41.3881,lng:2.1860,color:"#0d652d",
+           notes:"Free and beautiful — the grand cascade fountain co-designed by a young Gaudí, the lake with rowboats, and palm-lined paths perfect for a golden hour wander.",
+           transport:"🚶 5-min walk east from El Born",
+           tip:"The cascade fountain was partly designed by Gaudí during his student years — look for his early organic flourishes in the sculpture."},
+          {time:"20:30",dur:120,name:"Dinner — El Born",type:"food",cost:"€25–45pp",emoji:"🍽",lat:41.3843,lng:2.1824,color:"#c5221f",
+           notes:"El Born has some of Barcelona's finest restaurants. Book ahead for the popular ones.",
+           transport:"🚶 Back into El Born",
+           tip:"Espai Mescladís for modern Catalan. La Mar Salada near the waterfront for seafood. Bar del Pla for tapas."},
+        ]
+      },
+      {
+        label:"Fri 13 Jun",title:"The Gaudí Trail",theme:"Sagrada Família · Sant Pau · Park Güell · Bunkers sunset",
+        stops:[
+          {time:"9:00",dur:150,name:"Sagrada Família",type:"museum",cost:"~€30–50",emoji:"⛪",lat:41.4036,lng:2.1744,color:"#0d652d",
+           notes:"Book the 9am first entry slot weeks in advance — the single most important pre-booking of the entire trip. Add tower access. Morning light through the Nativity façade turns the nave deep blue and green. Allow 2.5 hours minimum.",
+           transport:"🚇 Sagrada Família station (Lines 2 and 5)",
+           tip:"Enter via the Nativity façade east side for the morning light. Spend 10 minutes in the centre of the nave looking straight up — the stone columns branch like a forest canopy unlike anything else ever built."},
+          {time:"11:45",dur:75,name:"Recinte Modernista de Sant Pau",type:"museum",cost:"~€17 + €4 audio guide",emoji:"🏛",lat:41.4117,lng:2.1743,color:"#0d652d",
+           notes:"10-min walk straight up Avinguda de Gaudí — one of Europe's most beautiful urban axes. A UNESCO World Heritage hospital complex by Domènech i Montaner that rivals Gaudí in magnificence.",
+           transport:"🚶 10-min walk up Avinguda de Gaudí from Sagrada Família entrance",
+           tip:"The underground tunnels connecting the pavilions are quiet and extraordinary. Buy the audio guide — €4 extra and completely essential."},
+          {time:"13:30",dur:30,name:"Lunch — Gràcia neighbourhood",type:"food",cost:"€10–18",emoji:"🥘",lat:41.4034,lng:2.1506,color:"#c5221f",
+           notes:"Head into Gràcia for lunch — far more local than the tourist belt. Plaça del Sol and Plaça de la Vila de Gràcia have good terrace restaurants.",
+           transport:"🚶 15-min walk northwest into Gràcia",
+           tip:"La Pepita on Carrer de Còrsega for excellent tapas. Or any terrace with a menú del día — usually €12–14 for two courses."},
+          {time:"14:15",dur:45,name:"Casa Vicens",type:"museum",cost:"~€16",emoji:"🎨",lat:41.4035,lng:2.1506,color:"#7c4700",
+           notes:"Gaudí's very first major commission (1885) — far less crowded than his later work. Colourful Moorish-influenced ceramic tiles and early organic forms.",
+           transport:"🚶 10-min walk west through Gràcia lanes",
+           tip:"Comparing this to Sagrada Família shows Gaudí's extraordinary 40-year evolution. The Islamic azulejo tile influence is explicit and fascinating here."},
+          {time:"15:15",dur:90,name:"Park Güell — timed entry",type:"park",cost:"~€10",emoji:"🦎",lat:41.4145,lng:2.1527,color:"#7c4700",
+           notes:"Book timed entry online — sells out fast. The mosaic terrace, dragon staircase, and Hypostyle Hall of 86 columns all require the ticket. Views of Barcelona from the terrace are extraordinary.",
+           transport:"🚶 20-min walk uphill, or 🚌 Bus 24 from Passeig de Gràcia",
+           tip:"The free areas outside the monumental zone are worth exploring after your slot — find the stone viaducts and forest paths most visitors miss."},
+          {time:"17:30",dur:180,name:"🌅 Bunkers del Carmel — SUNSET ~21:25",type:"viewpoint",cost:"Free",emoji:"🌅",lat:41.4193,lng:2.1618,color:"#7c4700",
+           notes:"ARRIVE BY 17:30 for a good spot — fills dramatically from 19:00. Finest 360° view of Barcelona: Sagrada Família, the full Mediterranean coastline, Montjuïc, Tibidabo. Bring drinks, food, something to sit on. Stay for the full sunset.",
+           transport:"🚕 Taxi from Park Güell — ~8 mins, €8–12. Or Bus V17 from Lesseps then 20-min uphill walk.",
+           tip:"Face west at sunset to see the Sagrada Família spires lit gold. The ruined Spanish Civil War anti-aircraft battery adds extraordinary atmosphere."},
+          {time:"22:00",dur:120,name:"Evening stroll & dinner — Eixample",type:"walk",cost:"€25–45pp dinner",emoji:"🌃",lat:41.3917,lng:2.1650,color:"#6200ea",
+           notes:"Stroll Passeig de Gràcia at night — Casa Batlló and La Pedrera are magnificently illuminated and the façades are free to admire from the pavement. Dinner in the Eixample.",
+           transport:"🚇 Taxi or bus down from Bunkers area to Gràcia or Eixample",
+           tip:"Casa Batlló runs a magic night tour (~€49) ending on the rooftop with cava — book ahead if interested."},
+        ]
+      },
+      {
+        label:"Sat 14 Jun",title:"Montjuïc & Magic Fountain",theme:"Castle · Olympic park · Perfect finale",
+        stops:[
+          {time:"10:00",dur:90,name:"MNAC — Palau Nacional",type:"museum",cost:"~€12",emoji:"🏛",lat:41.3684,lng:2.1536,color:"#0d652d",
+           notes:"Walk up the grand staircase from Plaça Espanya. World's finest Romanesque art collection. The rooftop terrace has the single best panoramic view in all of Barcelona — sea to mountains.",
+           transport:"🚇 Metro to Espanya station (Lines 1 and 3), walk up the grand avenue",
+           tip:"The rooftop terrace is free even without a museum ticket — go up first for the panorama then decide whether to enter."},
+          {time:"12:00",dur:75,name:"Cable car to Montjuïc Castle",type:"attraction",cost:"~€12 cable car + €5 castle",emoji:"🏰",lat:41.3630,lng:2.1651,color:"#7c4700",
+           notes:"Take the Telefèric de Montjuïc cable car from the Parc de Montjuïc mid-station. The journey itself is extraordinary — floating above gardens and battlements with the Mediterranean below.",
+           transport:"🚡 Funicular from Paral·lel metro (Lines 2, 3) to mid-station, then cable car to summit",
+           tip:"The cable car journey is one of the finest in Europe — slow, smooth, extraordinary views of the city and port far below. Free on first Sunday of each month."},
+          {time:"13:45",dur:60,name:"1992 Olympic grounds",type:"walk",cost:"Free",emoji:"🏟",lat:41.3644,lng:2.1570,color:"#1a3a6b",
+           notes:"Walk through the Olympic grounds — Estadi Olímpic free to enter, Calatrava's Torre de Comunicacions, and the Anella Olímpica largely unchanged from the 1992 Games.",
+           transport:"🚶 10-min walk from the castle back toward the MNAC",
+           tip:"On a clear June day you can see the island of Mallorca on the southern horizon 200km away."},
+          {time:"15:30",dur:60,name:"Barceloneta beach",type:"park",cost:"Free",emoji:"🏖",lat:41.3794,lng:2.1897,color:"#0d652d",
+           notes:"Descend and head to Barceloneta beach for a final Mediterranean afternoon. Warm June sun, the actual Mediterranean Sea, and cold cerveza on the promenade.",
+           transport:"🚇 Funicular down to Paral·lel, then Metro Line 4 three stops to Barceloneta",
+           tip:"La Cova Fumada on Carrer del Baluard invented the bomba (potato croquette with meat). Cash only, no sign, queue at the bar."},
+          {time:"19:30",dur:30,name:"Travel back to Montjuïc",type:"transport",cost:"~€2",emoji:"🚇",lat:41.3712,lng:2.1517,color:"#888",
+           notes:"Head back for the Magic Fountain show — runs Thu/Fri/Sat evenings. Tonight is Saturday ✓. Arrive early for the best spot.",
+           transport:"🚇 Barceloneta → Espanya (Line 4 Yellow then Line 3 Green, ~25 mins)",tip:""},
+          {time:"20:00",dur:60,name:"Position for Magic Fountain show",type:"viewpoint",cost:"Free",emoji:"✨",lat:41.3712,lng:2.1517,color:"#7c4700",
+           notes:"Arrive at 8pm. Find your spot on the grand staircase with the Palau Nacional illuminated above. Buy a street beer from vendors. Claim position early — it fills quickly.",
+           transport:"🚶 Walk up from Espanya metro station",
+           tip:"Climb the stairs beside the fountain structure — the elevated view looking down the avenue toward the city is far better than standing at the bottom."},
+          {time:"21:00",dur:60,name:"🎇 Magic Fountain — final night",type:"attraction",cost:"Free",emoji:"🌊",lat:41.3712,lng:2.1517,color:"#1a3a6b",
+           notes:"The colour, light, and music show runs ~8–9:30pm on Saturday evenings in June. Each cycle lasts ~20 minutes. Completely free. The perfect finale to three days in Barcelona and eight days in Europe.",
+           transport:"Stay and watch",
+           tip:"After the final show walk down to Espanya for a taxi to El Born or Eixample for a final celebratory dinner."},
+          {time:"22:30",dur:120,name:"Final dinner — Eixample or El Born",type:"food",cost:"€30–55pp",emoji:"🥂",lat:41.3917,lng:2.1650,color:"#c5221f",
+           notes:"Your last night in Europe — make it count. Book ahead. The Eixample has Barcelona's finest upscale restaurants. El Born is more atmospheric.",
+           transport:"🚇 Espanya → Passeig de Gràcia (Line 3, 3 stops), or taxi to El Born",
+           tip:"Bodega Sepúlveda in the Eixample for an extraordinary wine list. Quimet & Quimet in Poble Sec (open late weekends) for the finest montaditos — standing only, cash only, legendary."},
+        ]
+      }
+    ]
+  },
+  paris:{
+    name:"Paris",flag:"🇫🇷",dates:"27–30 May",accent:"#1a3a6b",
+    weather:["🌸 20°C avg","🌅 Sunset ~21:35","🚇 Get Navigo or carnet","☕ Café culture — embrace it","💳 Card accepted most places"],
+    book:[{t:"Catacombs — book 7 days ahead NOW",u:true},{t:"Louvre — pre-book, enter Carrousel",u:true},{t:"Panthéon — pre-book tickets",u:true},{t:"Versailles — book timed entry",u:false},{t:"Tomb of Napoleon — already booked 28 May 4pm ✓",u:false}],
+    days:[
+      {
+        label:"Wed 27 May",title:"Arrival — Left Bank & First Impressions",theme:"Arrive 9:30am · Eiffel · Saint-Germain · Notre-Dame at dusk",
+        stops:[
+          {time:"10:30",dur:30,name:"Drop bags & freshen up",type:"transport",cost:"",emoji:"🏨",lat:48.8566,lng:2.3522,color:"#888",
+           notes:"Head to your hotel from the airport/station. Paris CDG → city centre is about 35 mins by RER B train to Saint-Michel or Châtelet.",
+           transport:"🚇 RER B from CDG → Saint-Michel Notre-Dame (~35 mins, €12.10). Or Orly: Orlyval + RER B.",tip:""},
+          {time:"11:30",dur:90,name:"Eiffel Tower",type:"landmark",cost:"€29 summit / €17 2nd floor",emoji:"🗼",lat:48.8584,lng:2.2945,color:"#1a3a6b",
+           notes:"Book timed entry online in advance — queues without tickets are brutal. The summit gives the finest view of Paris. Come now while you're fresh and the weather is good. The iron lattice up close is extraordinary.",
+           transport:"🚇 Bir-Hakeim (Line 6) or Trocadéro (Lines 6, 9)",
+           tip:"Book the summit ticket — the extra €12 is absolutely worth it for the view from 276m. The second floor is often more atmospheric though as it's at tree level with the Seine below."},
+          {time:"13:30",dur:60,name:"Lunch — Champ de Mars picnic or café",type:"food",cost:"€8–15",emoji:"🥖",lat:48.8554,lng:2.2982,color:"#c5221f",
+           notes:"Grab a baguette, cheese, and wine from a nearby shop and picnic on the Champ de Mars lawn with the Tower above. Or find a café on Rue Cler nearby — one of Paris's finest market streets.",
+           transport:"🚶 The Champ de Mars is right beneath the Tower",
+           tip:"Rue Cler (5-min walk east) is a wonderful covered market street with excellent cheese, charcuterie, and wine shops. Perfect for assembling a picnic."},
+          {time:"14:45",dur:45,name:"Arc de Triomphe",type:"landmark",cost:"Free outside / €13 roof",emoji:"🏛",lat:48.8738,lng:2.2950,color:"#1a3a6b",
+           notes:"Walk north or take the metro. The exterior and the Champs-Élysées view from the roundabout are free. The roof (€13) gives a magnificent view of the 12 avenues radiating outward — Haussmann's Paris laid bare.",
+           transport:"🚇 Charles de Gaulle — Étoile (Lines 1, 2, 6)",
+           tip:"NEVER try to cross the roundabout — use the underground pedestrian tunnel to reach the arch. The roof is worth it for understanding Haussmann's grand urban vision."},
+          {time:"16:00",dur:90,name:"Saint-Germain-des-Prés",type:"neighbourhood",cost:"Free (coffee extra)",emoji:"☕",lat:48.8540,lng:2.3336,color:"#6200ea",
+           notes:"The intellectual and literary heart of Paris — Sartre, de Beauvoir, and Hemingway all drank here. Wander the Boulevard Saint-Germain, sit at Café de Flore or Les Deux Magots for a classic Parisian café experience.",
+           transport:"🚇 Saint-Germain-des-Prés (Line 4)",
+           tip:"Café de Flore and Les Deux Magots are expensive and touristy but doing it once is worth it for the atmosphere. Order a café crème and stay for an hour. Brasserie Lipp across the road for a proper brasserie lunch."},
+          {time:"18:00",dur:45,name:"Notre-Dame Cathedral",type:"landmark",cost:"Free",emoji:"⛪",lat:48.8530,lng:2.3499,color:"#1a3a6b",
+           notes:"Reopened December 2024 after the 2019 fire — seeing the newly restored interior is extraordinary. Book a free timed entry online as numbers are limited. The exterior and Île de la Cité at dusk are magical.",
+           transport:"🚇 Cité (Line 4) or Saint-Michel (RER B/C)",
+           tip:"Book the free timed entry in advance on notredamedeparis.fr — walk-up entry is limited. The interior after the restoration is reportedly more luminous than before the fire."},
+          {time:"20:00",dur:120,name:"Dinner — Latin Quarter",type:"food",cost:"€25–45pp",emoji:"🍽",lat:48.8520,lng:2.3470,color:"#c5221f",
+           notes:"The Latin Quarter around Rue Mouffetard and Rue de la Huchette has excellent restaurants at all price points. Avoid the tourist trap fixed-menu places on the main drag — one street back is far better.",
+           transport:"🚶 5-min walk from Notre-Dame",
+           tip:"Rue Mouffetard has some of the finest bistros in Paris one block off the main tourist route. Look for places where the menu is in French only — a reliable sign of local clientele."},
+        ]
+      },
+      {
+        label:"Thu 28 May",title:"Louvre, Saint-Chapelle & Napoleon",theme:"World's greatest museum · Gothic chapel · Tomb booked 4pm",
+        stops:[
+          {time:"9:00",dur:30,name:"Sainte-Chapelle",type:"museum",cost:"~€13",emoji:"💎",lat:48.8554,lng:2.3450,color:"#0d652d",
+           notes:"The most extraordinary Gothic chapel in the world — 15 stained-glass windows covering 600 square metres of the upper chapel, commissioned by Louis IX in 1248 to house the Crown of Thorns. Book tickets online. Go first thing before the crowds.",
+           transport:"🚇 Cité (Line 4)",
+           tip:"Go to the upper chapel — the lower chapel is fine but the upper chapel with all 15 windows glowing in morning light is genuinely one of the most beautiful spaces in Europe. 15 minutes inside is enough."},
+          {time:"9:30",dur:180,name:"The Louvre",type:"museum",cost:"€22 (pre-book essential)",emoji:"🖼",lat:48.8606,lng:2.3376,color:"#0d652d",
+           notes:"Enter through the Carrousel du Louvre underground entrance on Rue de Rivoli — avoids the pyramid queue entirely. The world's most visited museum: Mona Lisa, Venus de Milo, Winged Victory of Samothrace. Pre-book your timed slot. Allow 3 hours minimum.",
+           transport:"🚇 Palais Royal–Musée du Louvre (Lines 1, 7). Enter at 99 Rue de Rivoli (Carrousel entrance).",
+           tip:"Go to the Winged Victory of Samothrace first (Denon Wing, top of stairs) — the finest piece in the Louvre and often less crowded in the morning. Then Mona Lisa (Room 711, Salle des États). Venus de Milo is on the way. Don't try to see everything."},
+          {time:"13:00",dur:60,name:"Lunch near the Louvre",type:"food",cost:"€15–25",emoji:"🥐",lat:48.8621,lng:2.3366,color:"#c5221f",
+           notes:"Rue de Rivoli and the covered Passages nearby have good lunch options. Or head to Palais Royal gardens for a peaceful café in the arcades.",
+           transport:"🚶 Right outside the Louvre",
+           tip:"The Café Marly inside the Louvre (overlooking the pyramid) is expensive but the view is extraordinary. Palais Royal restaurant arcades are more relaxed and better value."},
+          {time:"14:15",dur:45,name:"Panthéon",type:"museum",cost:"~€13",emoji:"🏛",lat:48.8462,lng:2.3461,color:"#0d652d",
+           notes:"Pre-book tickets. The mausoleum of France's greatest — Voltaire, Rousseau, Victor Hugo, Marie Curie, and more. The neoclassical interior is magnificent. Foucault's Pendulum hangs from the dome demonstrating the Earth's rotation.",
+           transport:"🚇 Cardinal Lemoine (Line 10) or Luxembourg (RER B)",
+           tip:"The crypt below is where the great tombs are — Marie Curie is the only woman interred here by merit of her own achievements. The Foucault Pendulum in the nave is a genuinely moving demonstration of physics."},
+          {time:"15:15",dur:30,name:"Saint-Étienne-du-Mont",type:"landmark",cost:"Free",emoji:"⛪",lat:48.8468,lng:2.3480,color:"#1a3a6b",
+           notes:"Right next to the Panthéon — a remarkably beautiful church combining Gothic and Renaissance styles, with the only surviving rood screen in Paris. Pascal and Racine are buried here. Usually uncrowded.",
+           transport:"🚶 Literally next door to the Panthéon",
+           tip:"The rood screen (jubé) inside is the last surviving one in Paris — an extraordinary carved Renaissance stone gallery crossing the nave. The stained glass behind the altar is exceptional."},
+          {time:"16:00",dur:90,name:"Tomb of Napoleon — LES INVALIDES",type:"museum",cost:"Already booked ✓",emoji:"👑",lat:48.8556,lng:2.3124,color:"#7c4700",
+           notes:"YOUR 4PM BOOKING IS HERE. Les Invalides — the golden dome is one of Paris's finest landmarks. Napoleon's tomb is an extraordinary porphyry sarcophagus set into a circular crypt. You look down onto it from above — a carefully designed piece of theatre.",
+           transport:"🚇 La Tour-Maubourg (Line 8) or Varenne (Line 13). Allow 15 mins travel from Saint-Étienne.",
+           tip:"Arrive 10 minutes before your 4pm slot. The Army Museum inside Les Invalides is included in the ticket and is one of the finest military museums in Europe — allow time for at least one or two of its halls."},
+          {time:"20:00",dur:120,name:"Dinner — Saint-Germain or Rue du Bac",type:"food",cost:"€30–55pp",emoji:"🍽",lat:48.8540,lng:2.3336,color:"#c5221f",
+           notes:"Head back to Saint-Germain for dinner — one of the finest dining neighbourhoods in Paris. Rue du Bac and the surrounding streets have excellent bistros and brasseries.",
+           transport:"🚇 Rue du Bac (Line 12) or Saint-Germain-des-Prés (Line 4)",
+           tip:"Brasserie Lipp on Boulevard Saint-Germain for a classic French brasserie experience. Café de l'Esplanade on Rue Fabert for a more atmospheric setting."},
+        ]
+      },
+      {
+        label:"Fri 29 May",title:"Palace of Versailles",theme:"Full day excursion — the greatest palace in Europe",
+        stops:[
+          {time:"8:00",dur:45,name:"Early train to Versailles",type:"transport",cost:"€7.20 return",emoji:"🚇",lat:48.8044,lng:2.1204,color:"#888",
+           notes:"Take the RER C from Paris (Musée d'Orsay or Saint-Michel stations) to Versailles-Château–Rive Gauche station. The journey takes ~40 minutes. Book Versailles timed entry in advance.",
+           transport:"🚇 RER C from Musée d'Orsay → Versailles-Château–Rive Gauche (~40 mins). First train ~6:30am. Aim to arrive at the gates by 9am.",
+           tip:"Buy a return ticket at the Paris station — single tickets only at Versailles can be harder. The RER C runs every 15–20 minutes."},
+          {time:"9:00",dur:120,name:"Palace of Versailles — State Apartments",type:"museum",cost:"€21 Palace / €30 with gardens",emoji:"👑",lat:48.8049,lng:2.1204,color:"#0d652d",
+           notes:"Arrive at opening to beat the worst queues. The State Apartments, Hall of Mirrors, King's Bedchamber, and Queen's Apartments are the highlights. The Hall of Mirrors is 73 metres long with 357 mirrors — utterly extraordinary even by today's standards.",
+           transport:"🚶 5-min walk from the station to the main gate",
+           tip:"Go straight to the Hall of Mirrors first thing — it becomes extremely crowded by 11am. Then the King's and Queen's Apartments. The audio guide is essential."},
+          {time:"11:30",dur:90,name:"The Grand Trianon & Petit Trianon",type:"museum",cost:"Included in Palace ticket",emoji:"🏛",lat:48.8107,lng:2.1034,color:"#0d652d",
+           notes:"Walk or take the petit train through the gardens to the Grand Trianon — Louis XIV's pink marble escape palace. Then the Petit Trianon — Marie-Antoinette's private retreat, far more intimate and personal than the main palace.",
+           transport:"🚶 25-min walk through the gardens, or 🚃 Petit train (€9 return)",
+           tip:"The Petit Trianon is the most intimate and touching part of the entire estate — you get a real sense of Marie-Antoinette as a person here rather than as a symbol."},
+          {time:"13:30",dur:60,name:"Lunch in the gardens or Versailles town",type:"food",cost:"€15–25",emoji:"🥗",lat:48.8049,lng:2.1204,color:"#c5221f",
+           notes:"The Grand Canal has a pleasant café-restaurant. Or return briefly to the town of Versailles for better value lunch options.",
+           transport:"🚶 Various cafés within the estate grounds",
+           tip:"The canal-side restaurant is pleasant but pricey. The town of Versailles a 10-minute walk from the station has better quality food at lower prices."},
+          {time:"14:30",dur:120,name:"Gardens of Versailles",type:"park",cost:"Free or €10 fountain days",emoji:"🌸",lat:48.8044,lng:2.1050,color:"#0d652d",
+           notes:"The formal French gardens stretch for miles. The fountains run on specific days — check les-grandes-eaux.com in advance. The Grand Canal offers rowboat rental. The gardens in late May are at their absolute finest.",
+           transport:"🚶 The gardens are all around the palace",
+           tip:"The Grandes Eaux Musicales (fountain shows with Baroque music) run on weekends and some Tuesdays — €10 extra and absolutely worth experiencing if available on Friday 29 May."},
+          {time:"17:00",dur:45,name:"Return to Paris",type:"transport",cost:"€7.20",emoji:"🚇",lat:48.8566,lng:2.3522,color:"#888",
+           notes:"Take the RER C back from Versailles-Château–Rive Gauche to Paris. Journey is ~40 minutes. Aim to be back in Paris by 6pm.",
+           transport:"🚇 RER C from Versailles-Château–Rive Gauche → Paris Musée d'Orsay or Saint-Michel",
+           tip:"The return trains can be crowded at 5pm — if you can wait until 5:30pm the train is noticeably less busy."},
+          {time:"19:00",dur:60,name:"Musée d'Orsay exterior & Seine walk",type:"walk",cost:"Free",emoji:"🚶",lat:48.8600,lng:2.3266,color:"#6200ea",
+           notes:"You'll arrive back near the Orsay. The building itself — a converted Belle Époque railway station — is extraordinary from the outside. Walk along the Seine back toward your hotel as the sun sets over Paris.",
+           transport:"🚶 Walk east along the Left Bank quays",
+           tip:"The Pont des Arts bridge gives one of the finest views of the Louvre and the Seine at dusk. The Pont Neuf just beyond is the oldest bridge in Paris (1607)."},
+          {time:"20:30",dur:120,name:"Dinner — Rue Mouffetard area",type:"food",cost:"€25–45pp",emoji:"🍽",lat:48.8442,lng:2.3499,color:"#c5221f",
+           notes:"Head to the Latin Quarter and Rue Mouffetard for dinner. After a full day at Versailles you deserve a good meal. This is one of the finest bistro streets in Paris.",
+           transport:"🚇 Place Monge (Line 10) or Luxembourg (RER B)",
+           tip:"Le Comptoir du Relais on Carrefour de l'Odéon for classic bistro food. Or find a table on Rue Mouffetard itself — go one or two streets off the main road for local prices."},
+        ]
+      },
+      {
+        label:"Sat 30 May",title:"Montmartre, Marais & Catacombs",theme:"Hilltop village · Jewish quarter · Underground Paris",
+        stops:[
+          {time:"8:30",dur:30,name:"Rue des Martyrs — morning market",type:"market",cost:"Free (browsing)",emoji:"🥐",lat:48.8804,lng:2.3411,color:"#c5221f",
+           notes:"One of the finest food streets in Paris — a proper neighbourhood market street full of local Parisians doing their Saturday morning shopping. Bakeries, cheese shops, charcuterie, wine merchants. Buy breakfast here.",
+           transport:"🚇 Notre-Dame-de-Lorette (Line 12) or Saint-Georges (Line 12)",
+           tip:"Sébastien Gaudard pâtisserie at number 22 makes some of the finest pastries in Paris. Pain de Sucre is also excellent. Go before 9:30am when it's quietest."},
+          {time:"9:15",dur:90,name:"Montmartre & Sacré-Cœur",type:"neighbourhood",cost:"Free",emoji:"🎨",lat:48.8867,lng:2.3431,color:"#6200ea",
+           notes:"The village on the hill where Picasso, Modigliani, and Toulouse-Lautrec all lived and worked. Sacré-Cœur basilica at the summit is free with one of the finest views of Paris. Walk through the Place du Tertre artists' square and the vineyard.",
+           transport:"🚇 Abbesses (Line 12) or take the funicular from Anvers. Or walk up from Rue des Martyrs.",
+           tip:"Walk up the back streets rather than the main staircase — Rue Lepic and Rue de l'Abreuvoir give the best sense of the village feel. Avoid the pushy street artists on Place du Tertre."},
+          {time:"11:00",dur:45,name:"Opéra Garnier walk-by",type:"landmark",cost:"Free outside / €12 interior",emoji:"🎭",lat:48.8720,lng:2.3316,color:"#1a3a6b",
+           notes:"Walk south from Montmartre to the magnificent Opéra Garnier. The exterior is extraordinary — the most ornate building in Paris. The interior (€12) has the famous Chagall ceiling and the grand staircase. Even a walk-by is worthwhile.",
+           transport:"🚇 Opéra (Lines 3, 7, 8)",
+           tip:"The Grand Foyer interior is as opulent as anything at Versailles. If you have 30 minutes the €12 self-guided tour of the interior is excellent — no performance needed."},
+          {time:"12:00",dur:60,name:"Lunch — Le Marais (4th Arr.)",type:"food",cost:"€15–30",emoji:"🥙",lat:48.8566,lng:2.3522,color:"#c5221f",
+           notes:"Head to the 4th Arrondissement and Le Marais. Chez Hanna on Rue des Rosiers is your target — a legendary falafel restaurant in the heart of the Jewish Quarter.",
+           transport:"🚇 Saint-Paul (Line 1)",
+           tip:"Chez Hanna on Rue des Rosiers (just west of L'As du Fallafel) serves exceptional falafel and shawarma. The whole Rue des Rosiers is worth wandering — the oldest Jewish neighbourhood in Paris."},
+          {time:"13:30",dur:60,name:"Le Marais & 4th Arrondissement",type:"neighbourhood",cost:"Free",emoji:"🏛",lat:48.8566,lng:2.3522,color:"#6200ea",
+           notes:"Wander the 4th Arrondissement — the finest medieval neighbourhood in Paris. The Place des Vosges (Paris's oldest square, 1612), the Carnavalet Museum (free), and the fascinating mix of Jewish, gay, and hipster culture all in the same streets.",
+           transport:"🚶 Explore on foot from Chez Hanna",
+           tip:"Place des Vosges is the most beautiful square in Paris — 36 identical brick and stone pavilions from 1612 surrounding a formal garden. Victor Hugo lived at number 6 (now a free museum)."},
+          {time:"15:00",dur:90,name:"Catacombs",type:"museum",cost:"~€29",emoji:"💀",lat:48.8337,lng:2.3323,color:"#333",
+           notes:"MUST BOOK 7 DAYS IN ADVANCE at catacombes.paris.fr — tickets sell out completely. 2km of tunnels containing the bones of 6 million Parisians, transferred from overflowing cemeteries from 1786 onwards. Genuinely eerie, historically fascinating, and completely unlike anything else.",
+           transport:"🚇 Denfert-Rochereau (Lines 4, 6 and RER B)",
+           tip:"The tour lasts about 45 minutes to 1 hour. The ossuary section (the bones themselves) begins about 2km into the tunnels. Bring a light layer — it's a constant 14°C underground. The queues without pre-booking are 2–4 hours."},
+          {time:"17:00",dur:60,name:"Saint-Sulpice",type:"landmark",cost:"Free",emoji:"⛪",lat:48.8513,lng:2.3341,color:"#1a3a6b",
+           notes:"The second largest church in Paris after Notre-Dame — a magnificent 18th-century baroque facade with two asymmetrical towers (one was never completed). The interior has Eugène Delacroix's finest mural paintings. Very peaceful and rarely crowded.",
+           transport:"🚇 Saint-Sulpice (Line 4) or Saint-Germain-des-Prés (Line 4)",
+           tip:"The three Delacroix murals in the first chapel on the right are masterpieces — Jacob Wrestling with the Angel in particular. The gnomon (brass line) in the nave featured in The Da Vinci Code but is actually an 18th-century astronomical instrument."},
+          {time:"18:30",dur:90,name:"Evening — Seine & Pont Neuf",type:"walk",cost:"Free",emoji:"🌅",lat:48.8571,lng:2.3413,color:"#0d652d",
+           notes:"Walk from Saint-Sulpice east along the Left Bank to the Seine. Cross the Pont Neuf — the oldest bridge in Paris — then back along the Right Bank. Sunset is at ~21:35, making early evening the finest time to walk the quays.",
+           transport:"🚶 Walk east from Saint-Sulpice to the Seine (~10 mins)",
+           tip:"Sunset on 30 May is ~21:35. The light on the Seine from the Pont des Arts looking toward the Île de la Cité is one of the most beautiful evening views in Paris."},
+          {time:"20:30",dur:120,name:"Final dinner — Saint-Germain",type:"food",cost:"€30–55pp",emoji:"🥂",lat:48.8540,lng:2.3336,color:"#c5221f",
+           notes:"Your last night in Paris. Saint-Germain has some of the finest restaurants in the city. Book ahead for the better places.",
+           transport:"🚇 Saint-Germain-des-Prés (Line 4)",
+           tip:"Brasserie Lipp on Boulevard Saint-Germain for the quintessential Paris brasserie. Le Procope (world's oldest café, opened 1686) on Rue de l'Ancienne Comédie for a historic and excellent dinner. Voltaire and Napoleon both ate here."},
+        ]
+      }
+    ]
+  }
+};
+
+var TYPE_STYLE={
+  museum:{bg:"#e6f4ea",col:"#0d652d"},
+  landmark:{bg:"#e8f0fe",col:"#1557b0"},
+  food:{bg:"#fce8e6",col:"#c5221f"},
+  attraction:{bg:"#fef7e0",col:"#7c4700"},
+  viewpoint:{bg:"#fff3cd",col:"#7c4700"},
+  park:{bg:"#e6f4ea",col:"#0d652d"},
+  market:{bg:"#fce8e6",col:"#c5221f"},
+  walk:{bg:"#f3e8ff",col:"#6200ea"},
+  neighbourhood:{bg:"#f3e8ff",col:"#6200ea"},
+  shopping:{bg:"#fce8e6",col:"#c5221f"},
+  transport:{bg:"#f1f3f4",col:"#5f6368"},
+};
+
+var S={city:"paris",day:0,stop:null};
+var leafMap=null;
+
+function dur(d){
+  if(!d)return"";
+  return d>=60?Math.floor(d/60)+"h"+(d%60?" "+d%60+"m":""):d+"m";
+}
+
+function initMap(){
+  if(typeof L === "undefined"){
+    setTimeout(initMap, 100);
+    return;
+  }
+  if(leafMap){leafMap.remove();leafMap=null;}
+  var city=CITIES[S.city];
+  var day=city.days[S.day];
+  var stops=day.stops.filter(function(s){return s.type!=="transport";});
+
+  leafMap=L.map("map",{zoomControl:true,scrollWheelZoom:false});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://openstreetmap.org">OpenStreetMap</a>'}).addTo(leafMap);
+
+  var coords=stops.map(function(s){return[s.lat,s.lng];});
+
+  if(coords.length>1){
+    L.polyline(coords,{color:city.accent,weight:3,opacity:0.55,dashArray:"7 5"}).addTo(leafMap);
+  }
+
+  stops.forEach(function(s,i){
+    var globalIdx=day.stops.indexOf(s);
+    var mkHtml='<div style="width:30px;height:30px;border-radius:50%;background:'+s.color+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);font-family:-apple-system,sans-serif;cursor:pointer">'+(i+1)+'</div>';
+    var icon=L.divIcon({html:mkHtml,className:"",iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-18]});
+    var ts=TYPE_STYLE[s.type]||TYPE_STYLE.landmark;
+    var marker=L.marker([s.lat,s.lng],{icon:icon}).addTo(leafMap);
+    var popHtml='<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif;min-width:190px;padding:2px">'
+      +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
+      +'<div style="width:22px;height:22px;border-radius:50%;background:'+s.color+';display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700;flex-shrink:0">'+(i+1)+'</div>'
+      +'<span style="font-size:9px;padding:2px 6px;border-radius:10px;font-weight:700;background:'+ts.bg+';color:'+ts.col+'">'+s.type+'</span>'
+      +'</div>'
+      +'<div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:3px;line-height:1.3">'+s.emoji+' '+s.name+'</div>'
+      +'<div style="font-size:11px;color:#666;line-height:1.5;margin-bottom:6px">'+s.notes.slice(0,100)+'…</div>'
+      +'<div style="display:flex;gap:7px;flex-wrap:wrap">'
+      +'<span style="font-size:10px;background:#f4f3ef;padding:2px 7px;border-radius:5px;font-weight:600;color:#555">'+s.time+'</span>'
+      +(s.cost?'<span style="font-size:10px;background:#f4f3ef;padding:2px 7px;border-radius:5px;font-weight:600;color:#555">'+s.cost+'</span>':"")
+      +'</div></div>';
+    marker.bindPopup(popHtml,{maxWidth:240});
+    marker.on("click",function(){
+      S.stop=globalIdx;
+      renderTimeline();
+      renderLeg();
+      setTimeout(function(){
+        var el=document.querySelector(".trow[data-i='"+globalIdx+"']");
+        if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"});
+      },100);
+    });
+  });
+
+  if(coords.length>0){
+    leafMap.fitBounds(L.latLngBounds(coords),{padding:[45,45]});
+    setTimeout(function(){ if(leafMap) leafMap.invalidateSize(); }, 300);
+  }
+}
+
+function renderCityTabs(){
+  var html="";
+  var order=["paris","london","madrid","barcelona"];
+  order.forEach(function(k){
+    var c=CITIES[k];
+    html+='<button class="ctab '+(S.city===k?"on":"")+'" onclick="setCity(\''+k+'\')">'
+      +'<span class="flag">'+c.flag+'</span>'
+      +'<span class="cname">'+c.name+'</span>'
+      +'<span class="cdates">'+c.dates+'</span>'
+      +'</button>';
+  });
+  document.getElementById("city-tabs").innerHTML=html;
+}
+
+function renderSidebar(){
+  var city=CITIES[S.city];
+  var html="";
+  city.days.forEach(function(d,i){
+    html+='<button class="dbtn '+(S.day===i?"on":"")+'" onclick="setDay('+i+')">'
+      +'<div class="dl">'+d.label+'</div>'
+      +'<div class="dt">'+d.title+'</div>'
+      +'<div class="dn">'+d.stops.length+' stops</div>'
+      +'</button>';
+  });
+  html+='<div class="sb-bot"><h5>⚠ Book in advance</h5>';
+  city.book.forEach(function(b){
+    html+='<div class="brow '+(b.u?"urg":"")+'"><span>›</span><span>'+b.t+'</span></div>';
+  });
+  html+='</div>';
+  document.getElementById("sidebar").innerHTML=html;
+}
+
+function renderWeather(){
+  var city=CITIES[S.city];
+  var html=city.weather.map(function(w){return'<span class="wchip">'+w+'</span>';}).join("");
+  html+='<span class="wchip warn">⚠ '+city.book[0].t+'</span>';
+  document.getElementById("wbar").innerHTML=html;
+}
+
+function renderBadge(){
+  var city=CITIES[S.city];
+  var day=city.days[S.day];
+  document.getElementById("mbadge").innerHTML=
+    '<div class="mb-day">'+city.flag+' '+city.name+' · '+day.label+'</div>'
+    +'<div class="mb-title">'+day.title+'</div>'
+    +'<div class="mb-theme">'+day.theme+'</div>';
+}
+
+function renderLeg(){
+  var day=CITIES[S.city].days[S.day];
+  var html="";
+  day.stops.forEach(function(s,i){
+    var col=s.type==="transport"?"#ccc":s.color;
+    if(i>0)html+='<div class="leg-sep"></div>';
+    html+='<div class="leg-item '+(S.stop===i?"on":"")+'" onclick="setStop('+i+')">'
+      +'<div class="leg-dot" style="background:'+col+'">'+( i+1)+'</div>'
+      +'<div class="leg-time">'+s.time+'</div>'
+      +'</div>';
+  });
+  document.getElementById("legstrip").innerHTML=html;
+}
+
+function renderTimeline(){
+  var day=CITIES[S.city].days[S.day];
+  var html="";
+  day.stops.forEach(function(s,i){
+    var col=s.type==="transport"?"#c8c8c8":s.color;
+    var ts=TYPE_STYLE[s.type]||TYPE_STYLE.landmark;
+    var isOpen=S.stop===i;
+    if(s.type==="transport"){
+      html+='<div class="xrow" data-i="'+i+'">'
+        +'<div class="tleft" style="padding-top:5px"><div class="ttime">'+s.time+'</div>'
+        +'<div style="width:10px;height:10px;border-radius:50%;background:#ddd"></div></div>'
+        +'<div class="xinner">→ '+(s.transport||s.notes)+'</div></div>';
+      return;
+    }
+    html+='<div class="trow" data-i="'+i+'" onclick="setStop('+(isOpen?-1:i)+')">'
+      +'<div class="tleft">'
+      +'<div class="ttime">'+s.time+'</div>'
+      +'<div class="tdot" style="background:'+col+'">'+(i+1)+'</div>'
+      +(i<day.stops.length-1?'<div class="tline"></div>':"")
+      +'</div>'
+      +'<div class="tcard '+(isOpen?"open":"")+'">'
+      +'<div class="thead">'
+      +'<div style="flex:1">'
+      +'<span class="tpill" style="background:'+ts.bg+';color:'+ts.col+'">'+s.type+'</span>'
+      +'<div class="tname">'+s.emoji+' '+s.name+'</div>'
+      +(!isOpen?'<div class="tpreview">'+s.notes.slice(0,95)+'…</div>':"")
+      +'<div class="tmeta">'
+      +(s.cost?'<span class="tcost">'+s.cost+'</span>':"")
+      +'<span class="tdur">'+dur(s.dur)+'</span>'
+      +'</div></div>'
+      +'<div class="tchev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="'+(isOpen?"18 15 12 9 6 15":"6 9 12 15 18 9")+'"/></svg></div>'
+      +'</div>'
+      +'<div class="tbody">'
+      +'<p class="tnotes">'+s.notes+'</p>'
+      +(s.transport?'<div class="ibox trans"><span class="ico">🚍</span><div class="itxt">'+s.transport+'</div></div>':"")
+      +(s.tip?'<div class="ibox tip"><span class="ico">💡</span><div class="itxt"><strong>Insider tip:</strong> '+s.tip+'</div></div>':"")
+      +'</div>'
+      +'</div></div>';
+  });
+  document.getElementById("timeline").innerHTML=html;
+}
+
+function render(){
+  document.documentElement.style.setProperty("--acc",CITIES[S.city].accent);
+  renderCityTabs();
+  renderSidebar();
+  renderWeather();
+  renderBadge();
+  renderLeg();
+  renderTimeline();
+  initMap();
+}
+
+window.setCity=function(k){S={city:k,day:0,stop:null};render();};
+window.setDay=function(i){S={city:S.city,day:i,stop:null};render();};
+window.setStop=function(i){
+  S.stop=(i<0?null:i);
+  renderTimeline();
+  renderLeg();
+  if(i>=0){
+    setTimeout(function(){
+      var el=document.querySelector(".trow[data-i='"+i+"']");
+      if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"});
+    },60);
+    var stop=CITIES[S.city].days[S.day].stops[i];
+    if(leafMap&&stop&&stop.lat&&stop.type!=="transport"){
+      leafMap.setView([stop.lat,stop.lng],15,{animate:true});
+    }
+  }
+};
+
+render();
+
+}); // end window.onload
+</script>
+</body>
+</html>
